@@ -5,8 +5,15 @@ const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 const ExpressError = require("../utils/ExpressError.js");
 
 module.exports.index = async (req, res) => {
-    let allListings = await Listing.find({});
-    res.render("listings/index.ejs", { allListings });
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    let filter = {};
+    if (q) {
+        // Escape special characters so the search text is matched literally
+        const pattern = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        filter = { $or: [{ title: pattern }, { location: pattern }, { country: pattern }] };
+    }
+    const allListings = await Listing.find(filter);
+    res.render("listings/index.ejs", { allListings, q });
 };
 
 module.exports.renderNewForm = (req, res) => {
@@ -76,14 +83,27 @@ module.exports.renderEditForm = async (req, res) => {
 
 module.exports.updateListing = async (req, res) => {
     let { id } = req.params;
-    let listing = await Listing.findByIdAndUpdate(id, {...req.body.listing});
+    const listing = await Listing.findById(id);
+    const { location, country } = req.body.listing;
+    const moved = location !== listing.location || country !== listing.country;
+    listing.set(req.body.listing);
 
-    if(typeof req.file !== "undefined") {
-        let url = req.file.path;
-        let filename = req.file.filename;
-        listing.image = {url, filename};
-        await listing.save();
+    // Look up the map pin again if the address changed or was never saved
+    if (moved || !listing.geometry?.coordinates?.length) {
+        const response = await geocodingClient
+            .forwardGeocode({ query: `${location}, ${country}`, limit: 1 })
+            .send();
+        if (!response.body.features.length) {
+            throw new ExpressError(400, "Location could not be found");
+        }
+        listing.geometry = response.body.features[0].geometry;
     }
+
+    if (req.file) {
+        listing.image = { url: req.file.path, filename: req.file.filename };
+    }
+
+    await listing.save();
     req.flash("success", "Listing Updated");
     res.redirect(`/listings/${id}`);
 };

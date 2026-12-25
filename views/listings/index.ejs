@@ -1,6 +1,5 @@
 <% layout("/layouts/boilerplate") %> 
-<body>
-    
+
     <style>
         #filters {
             display: flex;
@@ -123,7 +122,7 @@
         <% for(let listing of allListings) { %>
         <div class="card listing-card">
             <a href="/listings/<%= listing._id %>" class="listing-link">
-            <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
+            <img src="<%= listing.image?.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
             <div class="card-img-overlay"></div>
             <div class="card-body">
                 <p class="card-text">
@@ -135,7 +134,7 @@
         </div>
         <% } %>
     </div>
-</body>
+
 
 <script>
     let taxSwitch = document.getElementById("switchCheckDefault");
@@ -150,4 +149,3 @@
         }
     });
 </script>
-

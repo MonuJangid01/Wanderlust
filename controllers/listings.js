@@ -41,6 +41,10 @@ module.exports.createListing = async (req, res) => {
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
 
+    if (!req.file) {
+        throw new ExpressError(400, "Please upload an image");
+    }
+
     const response = await geocodingClient
         .forwardGeocode({
             query: `${newListing.location}, ${newListing.country}`,
@@ -50,10 +54,6 @@ module.exports.createListing = async (req, res) => {
 
     if (!response.body.features.length) {
         throw new ExpressError(400, "Location could not be found");
-    }
-
-    if (!req.file) {
-        throw new ExpressError(400, "Please upload an image");
     }
 
     newListing.image = {
@@ -84,6 +84,12 @@ module.exports.renderEditForm = async (req, res) => {
 module.exports.updateListing = async (req, res) => {
     let { id } = req.params;
     const listing = await Listing.findById(id);
+
+    if (!listing) {
+    req.flash("error", "Listing does not exist");
+    return res.redirect("/listings");
+    }
+
     const { location, country } = req.body.listing;
     const moved = location !== listing.location || country !== listing.country;
     listing.set(req.body.listing);
@@ -111,7 +117,6 @@ module.exports.updateListing = async (req, res) => {
 module.exports.destroyListing = async (req, res) => {
     let { id } = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
-    console.log(deletedListing);
     req.flash("success", "Listing Deleted");
     res.redirect("/listings");
 };

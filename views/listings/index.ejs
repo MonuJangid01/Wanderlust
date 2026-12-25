@@ -4,14 +4,22 @@
     <style>
         #filters {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
+            margin-top: 1.5rem;
         }
-        
+
+        /* icons share the row and can be swiped sideways if they don't fit */
+        .filter-list {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            overflow-x: auto;
+        }
+
         .filter {
+            flex-shrink: 0;
             text-align: center;
-            margin-right: 2rem;
-            margin-top: 2rem;
+            margin-right: 1.5rem;
             opacity: 0.7;
         }
         .filter:hover {
@@ -20,6 +28,7 @@
         }
         .filter p {
             font-size: 0.8rem;
+            white-space: nowrap;
         }
 
         .tax-info {
@@ -27,17 +36,27 @@
         }
 
         .tax-toggle {
+            flex-shrink: 0;
+            white-space: nowrap;
             border: 1px solid black;
             border-radius: 1rem;
             height: 3.25rem;
             padding: 1rem;
-            margin-left: 2rem;
+            margin-left: 1rem;
             display: flex;
             align-items: center;
+        }
+
+        /* phones: toggle goes under the swipeable icons */
+        @media (max-width: 767.98px) {
+            #filters { flex-wrap: wrap; }
+            .filter-list { flex-basis: 100%; }
+            .tax-toggle { margin-left: 0; }
         }
     </style>
     
     <div id="filters">
+        <div class="filter-list">
         <div class="filter">
             <div><i class="fa-solid fa-fire"></i></div>
             <p>Trending</p>
@@ -81,6 +100,7 @@
         <div class="filter">
             <div><i class="fa-solid fa-ship"></i></div>
             <p>Boats</p>
+        </div>
         </div>
 
         <div class="tax-toggle">

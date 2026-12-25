@@ -1,15 +1,18 @@
 mapboxgl.accessToken = mapToken;
 
-const map = new mapboxgl.Map({
-    container: 'map', // container ID
-    center: listing.geometry.coordinates, // starting position [lng, lat]. Note that lat must be set between -90 and 90
-    style: "mapbox://styles/mapbox/streets-v12",
-    zoom: 9 // starting zoom
-});
+// Only draw the map when the listing has a saved location
+if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length) {
+    const map = new mapboxgl.Map({
+        container: 'map', // container ID
+        center: listing.geometry.coordinates, // [lng, lat]
+        style: "mapbox://styles/mapbox/streets-v12",
+        zoom: 9 // starting zoom
+    });
 
-const marker1 = new mapboxgl.Marker({ color: "red" })
-.setLngLat(listing.geometry.coordinates)
-.setPopup(new mapboxgl.Popup({offset: 25})
-.setHTML(
-    `<h4>${listing.title}</h4><p>Exact Location provided after booking</p>`))
-.addTo(map); 
+    // setText treats the title as plain text, never as HTML
+    new mapboxgl.Marker({ color: "red" })
+        .setLngLat(listing.geometry.coordinates)
+        .setPopup(new mapboxgl.Popup({ offset: 25 })
+            .setText(`${listing.title}: exact location provided after booking`))
+        .addTo(map);
+}

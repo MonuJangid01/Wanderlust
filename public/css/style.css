@@ -41,6 +41,7 @@ body {
 .f-info-links,
 .f-info-socials,
 .f-info-brand {
+    gap: 1rem;
     width: 100%;
     display: flex;
     align-items: center;
@@ -124,5 +125,16 @@ body {
 /* map */
 #map {
      height: 400px;
-     width: 80vh; 
+     width: 100%; 
+}
+
+/* phones: keep the listing and reviews off the screen edges */
+@media (max-width: 767.98px) {
+    .show-card {
+        padding: 0 12px;
+    }
+    .review-card {
+        width: calc(100% - 24px);
+        margin-left: 12px;
+    }
 }

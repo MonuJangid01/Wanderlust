@@ -1,6 +1,6 @@
 <% layout("/layouts/boilerplate") %>
 <div class="row mt-3">
-    <div class="col-8 offset-2">
+    <div class="col-12 col-md-8 offset-md-2">
         <br><br>
     <h3>Edit your listing</h3>
     <form
@@ -22,7 +22,7 @@
 
         <div class="mb-3">
             Original Listing Image <br>
-            <img src="<%= orgImgUrl %>" />
+            <img src="<%= orgImgUrl %>" class="img-fluid" alt="Current listing image" />
         </div>
 
         <div class="mb-3">
@@ -39,7 +39,6 @@
             <label for="price" class="form-label">Price</label>
             <input name="listing[price]" value="<%= listing.price %>" type="number" class="form-control" required>
             <div class="invalid-feedback">Price should be valid</div>
-            </div>
             </div>
             <div class="mb-3 col-md-8">
             <label for="country" class="form-label">Country</label>
